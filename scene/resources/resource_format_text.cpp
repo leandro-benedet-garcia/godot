@@ -681,17 +681,18 @@ Error ResourceLoaderText::load() {
 				if (!do_assign) {
 					while (true) {
 						error = VariantParser::parse_tag(&stream, lines, error_text, next_tag, &rp);
-						if (error) {
-							if (error == ERR_FILE_EOF) {
-								error_text = "Expected [resource] or [sub_resource] field not found";
-							} else {
-								error_text = "File is corrupt after trying to parse cached resource";
-							}
-							ERR_FAIL_V_MSG(error, _get_error_string());
+
+						if ((type != "PackedScene" && next_tag.name == "node") || next_tag.name == "resource" || next_tag.name == "sub_resource") {
+							break;
 						}
 
-						if (next_tag.name == "resource" || next_tag.name == "sub_resource") {
-							break;
+						if (error) {
+							if (error == ERR_FILE_EOF) {
+								error_text = "Expected [node], [resource] or [sub_resource] tags were not found.";
+							} else {
+								error_text = "File is corrupt after trying to parse cached resource.";
+							}
+							ERR_PRINT(_get_error_string());
 						}
 					}
 				} else if (type == "PackedScene" && !has_bundled && next_tag.name == "node") {
